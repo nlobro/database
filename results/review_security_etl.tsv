@@ -1,0 +1,44 @@
+﻿Проверка	Ожидание	Факт	Статус
+Карта данных: 57 полей, типы, NOT NULL и отдельные UNIQUE	{}	{}	PASS
+risk_band(0, 12)	NO_SALES	NO_SALES	PASS
+risk_band(100, 4.99)	LOW	LOW	PASS
+risk_band(100, 5)	MEDIUM	MEDIUM	PASS
+risk_band(100, 14.99)	MEDIUM	MEDIUM	PASS
+risk_band(100, 15)	HIGH	HIGH	PASS
+risk_band(100, 200)	HIGH	HIGH	PASS
+risk_band(None, 4)	None	None	PASS
+risk_band(100, None)	None	None	PASS
+customer_risk(NULL)	NO_ACTIVITY	NO_ACTIVITY	PASS
+корректный UPDATE количества товарной продажи	13	13	PASS
+возврат с положительным количеством	23514	23514	PASS
+после отката UPDATE количество сохранено	12	12	PASS
+analyst: фактический LOGIN без SUPERUSER	False	False	PASS
+аналитик: агрегаты shop.sales_dashboard доступны	True	True	PASS
+аналитик: исходный идентификатор закрыт	42501	42501	PASS
+аналитик: клиентская витрина закрыта	42501	42501	PASS
+manager: фактический LOGIN без SUPERUSER	False	False	PASS
+запись менеджера видна из другого подключения после COMMIT	pending	pending	PASS
+менеджер: изменение суммы закрыто	42501	42501	PASS
+менеджер: чтение постоянного аудита закрыто	42501	42501	PASS
+временная таблица с тем же именем не перехватила запись	0	0	PASS
+аудит: последовательность операций	['INSERT', 'UPDATE', 'DELETE']	['INSERT', 'UPDATE', 'DELETE']	PASS
+аудит: исходный автор после SET ROLE	['retail_review_manager_0d36529de4', 'retail_review_manager_0d36529de4', 'retail_review_manager_0d36529de4']	['retail_review_manager_0d36529de4', 'retail_review_manager_0d36529de4', 'retail_review_manager_0d36529de4']	PASS
+аудит: активная роль после SET LOCAL ROLE	['retail_review_manager_0d36529de4', 'retail_order_manager', 'retail_review_manager_0d36529de4']	['retail_review_manager_0d36529de4', 'retail_order_manager', 'retail_review_manager_0d36529de4']	PASS
+аудит: в JSONB только разрешённые поля	True	True	PASS
+аудит UPDATE: два состояния	('pending', 'captured')	('pending', 'captured')	PASS
+ошибка статуса в транзакции настоящего менеджера	23514	23514	PASS
+после отката отсутствует частичная оплата	0	0	PASS
+support: фактический LOGIN без SUPERUSER	False	False	PASS
+поддержка: представление счёта доступно	True	True	PASS
+поддержка: платёжная ссылка закрыта	42501	42501	PASS
+admin: фактический LOGIN без SUPERUSER	False	False	PASS
+администратор: REFRESH и чтение витрины	True	True	PASS
+администратор: UPDATE оплаты закрыт	42501	42501	PASS
+outsider: фактический LOGIN без SUPERUSER	False	False	PASS
+PUBLIC: нет доступа даже к витрине	42501	42501	PASS
+PUBLIC: нет EXECUTE на SECURITY DEFINER	False	False	PASS
+нарушение полноты XLSX после COPY	True	True	PASS
+после отказа не добавлена версия и исчезли строки COPY	(1, 1067371, 53706, 1033031)	(1, 1067371, 53706, 1033031)	PASS
+конкурирующая загрузка ждёт advisory lock	True	True	PASS
+после освобождения блокировки возвращается существующая версия	1	1	PASS
+повторный импорт: версия и четыре количества неизменны	(1, 1067371, 53706, 1033031)	(1, 1067371, 53706, 1033031)	PASS

@@ -1,0 +1,125 @@
+ schemaname |      relname      | seq_scan | idx_scan | n_live_tup | n_dead_tup |         last_analyze
+------------+-------------------+----------+----------+------------+------------+-------------------------------
+ shop       | sale_line         |       73 |    70594 |    1033031 |          4 | 2026-12-11 17:45:23.416752+03
+ shop       | sale_document     |       60 |   147964 |      53706 |          1 | 2026-12-11 17:45:23.440199+03
+ shop       | customer          |        1 |       59 |       5942 |          0 | 2026-12-11 17:45:23.448562+03
+ shop       | customer_activity |        7 |        4 |       5875 |          0 |
+ shop       | product           |       16 |       88 |       5131 |          0 | 2026-12-11 17:45:23.446361+03
+ shop       | audit_log         |        4 |        0 |          6 |          3 |
+ etl        | load_batch        |      101 |        0 |          0 |          1 |
+ shop       | line_kind         |        0 |        2 |          0 |          0 |
+ etl        | raw_line          |        9 |        0 |          0 |          1 |
+ shop       | country           |       22 |      215 |          0 |          0 |
+ shop       | payment           |        2 |       12 |          0 |          7 |
+(11 rows)
+
+ schemaname |      relname      |                          indexrelname                           | idx_scan | idx_tup_read | idx_tup_fetch
+------------+-------------------+-----------------------------------------------------------------+----------+--------------+---------------
+ shop       | sale_document     | sale_document_pkey                                              |   147890 |       844724 |        844723
+ shop       | sale_line         | sale_line_document_idx                                          |    70533 |      8562648 |       8562646
+ shop       | country           | country_pkey                                                    |      215 |          215 |           215
+ shop       | product           | product_pkey                                                    |       55 |           55 |            55
+ shop       | sale_line         | sale_line_product_idx                                           |       51 |        89567 |            30
+ shop       | sale_document     | sale_document_customer_idx                                      |       37 |         1640 |            16
+ shop       | customer          | customer_source_customer_id_key                                 |       35 |           34 |            34
+ shop       | product           | product_stock_code_key                                          |       33 |           33 |            33
+ shop       | sale_document     | sale_document_date_idx                                          |       28 |        79022 |          2349
+ shop       | customer          | customer_pkey                                                   |       24 |           24 |            24
+ shop       | payment           | payment_pkey                                                    |       10 |           10 |             9
+ shop       | sale_line         | sale_line_pkey                                                  |       10 |      1013951 |       1013949
+ shop       | sale_document     | sale_document_batch_id_document_id_key                          |        9 |            9 |             9
+ shop       | customer_activity | customer_activity_customer_uidx                                 |        4 |         5877 |          5877
+ shop       | line_kind         | line_kind_pkey                                                  |        2 |            2 |             2
+ shop       | payment           | payment_reference_key                                           |        2 |            2 |             0
+ shop       | audit_log         | audit_log_pkey                                                  |        0 |            0 |             0
+ shop       | country           | country_name_key                                                |        0 |            0 |             0
+ etl        | load_batch        | load_batch_content_sha256_key                                   |        0 |            0 |             0
+ etl        | load_batch        | load_batch_pkey                                                 |        0 |            0 |             0
+ etl        | raw_line          | raw_line_batch_id_raw_id_key                                    |        0 |            0 |             0
+ etl        | raw_line          | raw_line_batch_id_sheet_no_excel_row_key                        |        0 |            0 |             0
+ etl        | raw_line          | raw_line_pkey                                                   |        0 |            0 |             0
+ shop       | sale_document     | sale_document_batch_id_invoice_no_invoice_at_country_id_cus_key |        0 |            0 |             0
+ shop       | sale_line         | sale_line_raw_id_key                                            |        0 |            0 |             0
+(25 rows)
+
+ schema_name |      relname      | heap_bytes | total_bytes
+-------------+-------------------+------------+-------------
+ etl         | raw_line          |  156041216 |   247472128
+ shop        | sale_line         |   87285760 |   149413888
+ shop        | sale_document     |    3670016 |    11100160
+ shop        | audit_log         |    1089536 |     1277952
+ shop        | customer_activity |     524288 |      696320
+ shop        | product           |     360448 |      655360
+ shop        | customer          |     221184 |      557056
+ shop        | country           |       8192 |       49152
+ shop        | payment           |       8192 |       49152
+ etl         | load_batch        |       8192 |       49152
+ shop        | line_kind         |       8192 |       32768
+(11 rows)
+
+        name        | default_version | installed_version |     preloaded
+--------------------+-----------------+-------------------+--------------------
+ pg_stat_statements | 1.12            | 1.12              | pg_stat_statements
+(1 row)
+
+ extversion | extension_schema
+------------+------------------
+ 1.12       | public
+(1 row)
+
+  ranking   | calls | total_ms | mean_ms | shared_blks_hit | shared_blks_read |                                             query_excerpt
+------------+-------+----------+---------+-----------------+------------------+-------------------------------------------------------------------------------------------------------
+ total time |     8 |  4774.34 |  596.79 |          112473 |              895 | EXPLAIN (ANALYZE, BUFFERS, SUMMARY) -- Сначала одна строка на счёт, затем один итог на страну.       +
+            |       |          |         |                 |                  | WITH document_totals AS (                                                                            +
+            |       |          |         |                 |                  |     SELECT d.document_id, d.country_id,                                                              +
+            |       |          |         |                 |                  |            sum(l.qu
+ total time |     4 |  1004.04 |  251.01 |           48064 |                0 | SELECT date_trunc($1, d.invoice_at)::date AS month,                                                  +
+            |       |          |         |                 |                  |        coalesce(sum(l.quantity * l.unit_price) FILTER (WHERE l.kind = $2), $3) AS gross_gbp,         +
+            |       |          |         |                 |                  |        coalesce(sum(-(l.quantity *
+ total time |     3 |   979.41 |  326.47 |           57984 |                0 | WITH document_totals AS (                                                                            +
+            |       |          |         |                 |                  |     SELECT d.document_id, d.country_id,                                                              +
+            |       |          |         |                 |                  |            sum(l.quantity * l.unit_price) FILTER (WHERE l.kind = $1) AS gross_gbp,                   +
+            |       |          |         |                 |                  |            sum(-(l.quantity * l
+ total time |     1 |   781.99 |  781.99 |           12051 |                0 | SELECT * FROM shop.sales_dashboard ORDER BY month, country
+ total time |     8 |   740.77 |   92.60 |          390191 |               31 | EXPLAIN (ANALYZE, BUFFERS, SUMMARY) SELECT p.stock_code, date_trunc($1, d.invoice_at)::date AS month,+
+            |       |          |         |                 |                  |        coalesce(sum(l.quantity) FILTER (WHERE l.kind = $2), $3) AS units_sold,
+ total time |     3 |   614.02 |  204.67 |           36141 |                0 | WITH totals AS (                                                                                     +
+            |       |          |         |                 |                  |     SELECT l.product_id,                                                                             +
+            |       |          |         |                 |                  |            coalesce(sum(l.quantity * l.unit_price) FILTER (WHERE l.kind = $1), $2) AS gross_gbp,     +
+            |       |          |         |                 |                  |            coalesce(sum(-(l.quantity * l.
+ total time |     3 |   608.99 |  203.00 |          257943 |               60 | WITH period AS (                                                                                     +
+            |       |          |         |                 |                  |     SELECT date_trunc($1, max(invoice_at)) AS year_start FROM shop.active_document                   +
+            |       |          |         |                 |                  | ), totals AS (                                                                                       +
+            |       |          |         |                 |                  |     SELECT d.customer_id,                                                                            +
+            |       |          |         |                 |                  |            coalesce(sum(l.quantity * l.
+ total time |     1 |   527.00 |  527.00 |           12051 |                0 | SELECT count(*) FROM shop.sales_dashboard
+(8 rows)
+
+ ranking | calls | total_ms | mean_ms | shared_blks_hit | shared_blks_read |                                             query_excerpt
+---------+-------+----------+---------+-----------------+------------------+--------------------------------------------------------------------------------------------------------
+ calls   |     8 |  4774.34 |  596.79 |          112473 |              895 | EXPLAIN (ANALYZE, BUFFERS, SUMMARY) -- Сначала одна строка на счёт, затем один итог на страну.        +
+         |       |          |         |                 |                  | WITH document_totals AS (                                                                             +
+         |       |          |         |                 |                  |     SELECT d.document_id, d.country_id,                                                               +
+         |       |          |         |                 |                  |            sum(l.qu
+ calls   |     8 |   740.77 |   92.60 |          390191 |               31 | EXPLAIN (ANALYZE, BUFFERS, SUMMARY) SELECT p.stock_code, date_trunc($1, d.invoice_at)::date AS month, +
+         |       |          |         |                 |                  |        coalesce(sum(l.quantity) FILTER (WHERE l.kind = $2), $3) AS units_sold,
+ calls   |     8 |   511.83 |   63.98 |           50776 |               11 | EXPLAIN (ANALYZE, BUFFERS, SUMMARY) SELECT c.name AS country, count(DISTINCT d.document_id) AS orders,+
+         |       |          |         |                 |                  |        sum(l.quantity * l.unit_price) AS gross_gbp                                                    +
+         |       |          |         |                 |                  | FROM shop.active_document
+ calls   |     8 |   500.19 |   62.52 |           48843 |              106 | EXPLAIN (ANALYZE, BUFFERS, SUMMARY) WITH orders AS (                                                  +
+         |       |          |         |                 |                  |     SELECT c.source_customer_id, d.document_id, date_trunc($1, d.invoice_at)::date AS month,          +
+         |       |          |         |                 |                  |            sum(l.quantity * l.unit
+ calls   |     8 |   324.59 |   40.57 |           58900 |                3 | EXPLAIN (ANALYZE, BUFFERS, SUMMARY) WITH latest AS (                                                  +
+         |       |          |         |                 |                  |     SELECT date_trunc($1, max(invoice_at)) + interval $2 AS until_at FROM shop.active_document        +
+         |       |          |         |                 |                  | )                                                                                                     +
+         |       |          |         |                 |                  | SELECT p.stock_code, p.title,
+ calls   |     5 |   123.93 |   24.79 |               0 |                0 | SELECT pg_advisory_xact_lock($1, $2)
+ calls   |     4 |  1004.04 |  251.01 |           48064 |                0 | SELECT date_trunc($1, d.invoice_at)::date AS month,                                                   +
+         |       |          |         |                 |                  |        coalesce(sum(l.quantity * l.unit_price) FILTER (WHERE l.kind = $2), $3) AS gross_gbp,          +
+         |       |          |         |                 |                  |        coalesce(sum(-(l.quantity *
+ calls   |     4 |    14.97 |    3.74 |           12308 |                0 | WITH latest AS (                                                                                      +
+         |       |          |         |                 |                  |     SELECT date_trunc($1, max(invoice_at)) + interval $2 AS until_at FROM shop.active_document        +
+         |       |          |         |                 |                  | )                                                                                                     +
+         |       |          |         |                 |                  | SELECT p.stock_code, p.title, -sum(l.quantity) AS units_returned,                                     +
+         |       |          |         |                 |                  |
+(8 rows)

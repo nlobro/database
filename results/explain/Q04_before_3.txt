@@ -1,0 +1,42 @@
+GroupAggregate  (cost=26486.83..26513.69 rows=597 width=58) (actual time=149.187..152.289 rows=72.00 loops=1)
+  Group Key: p.stock_code, ((date_trunc('month'::text, sale_document.invoice_at))::date)
+  Buffers: shared hit=48954
+  InitPlan 1
+    ->  Limit  (cost=1.02..1.02 rows=1 width=16) (actual time=0.009..0.010 rows=1.00 loops=1)
+          Buffers: shared hit=1
+          ->  Sort  (cost=1.02..1.02 rows=1 width=16) (actual time=0.009..0.009 rows=1.00 loops=1)
+                Sort Key: load_batch.completed_at DESC, load_batch.batch_id DESC
+                Sort Method: quicksort  Memory: 25kB
+                Buffers: shared hit=1
+                ->  Seq Scan on load_batch  (cost=0.00..1.01 rows=1 width=16) (actual time=0.006..0.006 rows=1.00 loops=1)
+                      Filter: (completed_at IS NOT NULL)
+                      Buffers: shared hit=1
+  ->  Sort  (cost=26485.80..26487.30 rows=597 width=25) (actual time=149.146..149.512 rows=12763.00 loops=1)
+        Sort Key: p.stock_code, ((date_trunc('month'::text, sale_document.invoice_at))::date)
+        Sort Method: quicksort  Memory: 983kB
+        Buffers: shared hit=48954
+        ->  Nested Loop  (cost=17.23..26458.28 rows=597 width=25) (actual time=0.066..145.153 rows=12763.00 loops=1)
+              Buffers: shared hit=48954
+              ->  Hash Join  (cost=16.94..26268.83 rows=597 width=29) (actual time=0.048..130.469 rows=12763.00 loops=1)
+                    Hash Cond: (l.product_id = p.product_id)
+                    Buffers: shared hit=10664
+                    ->  Seq Scan on sale_line l  (cost=0.00..23567.89 rows=1021633 width=27) (actual time=0.012..93.388 rows=1021128.00 loops=1)
+                          Filter: (kind = ANY ('{sale,return}'::text[]))
+                          Rows Removed by Filter: 11903
+                          Buffers: shared hit=10655
+                    ->  Hash  (cost=16.90..16.90 rows=3 width=10) (actual time=0.018..0.018 rows=3.00 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                          Buffers: shared hit=9
+                          ->  Index Scan using product_stock_code_key on product p  (cost=0.28..16.90 rows=3 width=10) (actual time=0.009..0.015 rows=3.00 loops=1)
+                                Index Cond: (stock_code = ANY ('{85123A,22423,47566}'::text[]))
+                                Index Searches: 3
+                                Buffers: shared hit=9
+              ->  Index Scan using sale_document_pkey on sale_document  (cost=0.29..0.31 rows=1 width=16) (actual time=0.001..0.001 rows=1.00 loops=12763)
+                    Index Cond: (document_id = l.document_id)
+                    Filter: (batch_id = (InitPlan 1).col1)
+                    Index Searches: 12763
+                    Buffers: shared hit=38290
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.277 ms
+Execution Time: 152.432 ms

@@ -1,0 +1,45 @@
+PASS: 41
+PASS | PostgreSQL 17+
+PASS | 10 основных таблиц
+PASS | PK, FK, UNIQUE, CHECK и NOT NULL присутствуют
+PASS | исторические позиции ≥ 1 000 000
+PASS | три VIEW и одна MATERIALIZED VIEW
+PASS | четыре роли NOLOGIN
+PASS | Q01 выполняется и возвращает данные
+PASS | Q02 выполняется и возвращает данные
+PASS | Q03 выполняется и возвращает данные
+PASS | Q04 выполняется и возвращает данные
+PASS | Q05 выполняется и возвращает данные
+PASS | Q06 выполняется и возвращает данные
+PASS | Q07 выполняется и возвращает данные
+PASS | Q08 выполняется и возвращает данные
+PASS | администратор выполняет REFRESH и читает витрину
+PASS | параметризованный SELECT находит известного покупателя
+PASS | параметризованный SELECT для отсутствующего покупателя
+PASS | PL/pgSQL возвращает сегмент из обновлённой витрины
+PASS | PL/pgSQL возвращает NO_ACTIVITY для отсутствующего id
+PASS | BEFORE INSERT принимает корректную продажу
+PASS | BEFORE INSERT запрещает отрицательное количество продажи | 23514 | Invalid retail line: check invoice type, merchandise, quantity sign and positive price
+PASS | BEFORE UPDATE запрещает нулевую цену продажи | 23514 | Invalid retail line: check invoice type, merchandise, quantity sign and positive price
+PASS | аналитик читает агрегаты
+PASS | аналитик не читает покупателей | 42501 | permission denied for table customer
+PASS | аналитик не читает staging | 42501 | permission denied for schema etl
+PASS | аналитик не читает внутреннюю материализованную витрину | 42501 | permission denied for materialized view customer_activity
+PASS | аналитик не удаляет оплаты | 42501 | permission denied for table payment
+PASS | поддержка читает ограниченное представление
+PASS | поддержка не читает исходные оплаты | 42501 | permission denied for table payment
+PASS | успешная транзакция INSERT видна после COMMIT
+PASS | менеджер может менять статус
+PASS | менеджер не может менять сумму | 42501 | permission denied for table payment
+PASS | менеджер не читает аудит | 42501 | permission denied for table audit_log
+PASS | менеджер может удалить учебную оплату
+PASS | ошибка второй операции приводит к ROLLBACK
+PASS | откаченная запись отсутствует
+PASS | аудит INSERT, UPDATE и DELETE под ролью менеджера
+PASS | аудит фиксирует время и пользователя и исключает платежную ссылку
+PASS | аудит корректно сохраняет старый и новый статусы
+PASS | аудит покупателей не содержит исходный идентификатор
+EVIDENCE | audit INSERT | retail_order_manager | None -> {'amount': 1.0, 'status': 'pending', 'payment_id': 2, 'document_id': 1, 'recorded_at': '2026-12-11T17:45:41.494945+03:00'} | retail_lab | 2026-12-11 17:45:41.495659+03:00
+EVIDENCE | audit UPDATE | retail_order_manager | {'amount': 1.0, 'status': 'pending', 'payment_id': 2, 'document_id': 1, 'recorded_at': '2026-12-11T17:45:41.494945+03:00'} -> {'amount': 1.0, 'status': 'captured', 'payment_id': 2, 'document_id': 1, 'recorded_at': '2026-12-11T17:45:41.494945+03:00'} | retail_lab | 2026-12-11 17:45:41.498817+03:00
+EVIDENCE | audit DELETE | retail_order_manager | {'amount': 1.0, 'status': 'captured', 'payment_id': 2, 'document_id': 1, 'recorded_at': '2026-12-11T17:45:41.494945+03:00'} -> None | retail_lab | 2026-12-11 17:45:41.502526+03:00
+PASS | pandas → CSV → pandas, без идентификаторов покупателей

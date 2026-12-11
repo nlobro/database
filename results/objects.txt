@@ -1,0 +1,28 @@
+ relkind | count
+---------+-------
+ i       |    25
+ m       |     1
+ r       |    10
+ v       |     3
+(4 rows)
+
+ lanname | count
+---------+-------
+ plpgsql |     3
+ sql     |     1
+(2 rows)
+
+         tgname
+-------------------------
+ customer_audit
+ payment_audit
+ sale_line_business_rule
+(3 rows)
+
+       rolname        | rolcanlogin
+----------------------+-------------
+ retail_order_manager | f
+ retail_project_admin | f
+ retail_sales_analyst | f
+ retail_support       | f
+(4 rows)

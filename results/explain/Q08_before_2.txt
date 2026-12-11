@@ -1,0 +1,67 @@
+Limit  (cost=27325.81..27325.85 rows=15 width=73) (actual time=75.759..75.764 rows=15.00 loops=1)
+  Buffers: shared hit=11597
+  InitPlan 1
+    ->  Limit  (cost=1.02..1.02 rows=1 width=16) (actual time=0.006..0.007 rows=1.00 loops=1)
+          Buffers: shared hit=1
+          ->  Sort  (cost=1.02..1.02 rows=1 width=16) (actual time=0.006..0.007 rows=1.00 loops=1)
+                Sort Key: load_batch.completed_at DESC, load_batch.batch_id DESC
+                Sort Method: quicksort  Memory: 25kB
+                Buffers: shared hit=1
+                ->  Seq Scan on load_batch  (cost=0.00..1.01 rows=1 width=16) (actual time=0.003..0.004 rows=1.00 loops=1)
+                      Filter: (completed_at IS NOT NULL)
+                      Buffers: shared hit=1
+  ->  Sort  (cost=27324.79..27329.47 rows=1871 width=73) (actual time=75.758..75.761 rows=15.00 loops=1)
+        Sort Key: ((- sum(l.quantity))) DESC, p.stock_code
+        Sort Method: top-N heapsort  Memory: 27kB
+        Buffers: shared hit=11597
+        ->  GroupAggregate  (cost=27218.08..27278.88 rows=1871 width=73) (actual time=75.619..75.731 rows=188.00 loops=1)
+              Group Key: p.stock_code
+              Buffers: shared hit=11597
+              ->  Sort  (cost=27218.08..27222.75 rows=1871 width=43) (actual time=75.612..75.621 rows=225.00 loops=1)
+                    Sort Key: p.stock_code
+                    Sort Method: quicksort  Memory: 39kB
+                    Buffers: shared hit=11597
+                    ->  Hash Join  (cost=3204.71..27116.39 rows=1871 width=43) (actual time=74.414..75.551 rows=225.00 loops=1)
+                          Hash Cond: (l.product_id = p.product_id)
+                          Buffers: shared hit=11597
+                          ->  Nested Loop  (cost=3045.27..26952.03 rows=1871 width=14) (actual time=73.493..74.566 rows=225.00 loops=1)
+                                Join Filter: ((sale_document.invoice_at < ((date_trunc('day'::text, max(sale_document_1.invoice_at)) + '1 day'::interval))) AND (sale_document.invoice_at >= (((date_trunc('day'::text, max(sale_document_1.invoice_at)) + '1 day'::interval)) - '7 days'::interval)))
+                                Rows Removed by Join Filter: 17689
+                                Buffers: shared hit=11553
+                                ->  Aggregate  (cost=1254.62..1254.63 rows=1 width=8) (actual time=5.846..5.847 rows=1.00 loops=1)
+                                      Buffers: shared hit=449
+                                      InitPlan 2
+                                        ->  Limit  (cost=1.02..1.02 rows=1 width=16) (actual time=0.005..0.006 rows=1.00 loops=1)
+                                              Buffers: shared hit=1
+                                              ->  Sort  (cost=1.02..1.02 rows=1 width=16) (actual time=0.005..0.006 rows=1.00 loops=1)
+                                                    Sort Key: load_batch_1.completed_at DESC, load_batch_1.batch_id DESC
+                                                    Sort Method: quicksort  Memory: 25kB
+                                                    Buffers: shared hit=1
+                                                    ->  Seq Scan on load_batch load_batch_1  (cost=0.00..1.01 rows=1 width=16) (actual time=0.004..0.004 rows=1.00 loops=1)
+                                                          Filter: (completed_at IS NOT NULL)
+                                                          Buffers: shared hit=1
+                                      ->  Seq Scan on sale_document sale_document_1  (cost=0.00..1119.33 rows=53706 width=8) (actual time=0.011..3.368 rows=53706.00 loops=1)
+                                            Filter: (batch_id = (InitPlan 2).col1)
+                                            Buffers: shared hit=449
+                                ->  Hash Join  (cost=1790.65..25402.74 rows=16838 width=22) (actual time=9.044..67.058 rows=17914.00 loops=1)
+                                      Hash Cond: (l.document_id = sale_document.document_id)
+                                      Buffers: shared hit=11104
+                                      ->  Seq Scan on sale_line l  (cost=0.00..23567.89 rows=16838 width=22) (actual time=0.020..55.492 rows=17914.00 loops=1)
+                                            Filter: (kind = 'return'::text)
+                                            Rows Removed by Filter: 1015117
+                                            Buffers: shared hit=10655
+                                      ->  Hash  (cost=1119.33..1119.33 rows=53706 width=16) (actual time=8.915..8.916 rows=53706.00 loops=1)
+                                            Buckets: 65536  Batches: 1  Memory Usage: 3030kB
+                                            Buffers: shared hit=449
+                                            ->  Seq Scan on sale_document  (cost=0.00..1119.33 rows=53706 width=16) (actual time=0.012..4.588 rows=53706.00 loops=1)
+                                                  Filter: (batch_id = (InitPlan 1).col1)
+                                                  Buffers: shared hit=449
+                          ->  Hash  (cost=95.31..95.31 rows=5131 width=37) (actual time=0.897..0.898 rows=5131.00 loops=1)
+                                Buckets: 8192  Batches: 1  Memory Usage: 412kB
+                                Buffers: shared hit=44
+                                ->  Seq Scan on product p  (cost=0.00..95.31 rows=5131 width=37) (actual time=0.009..0.365 rows=5131.00 loops=1)
+                                      Buffers: shared hit=44
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.388 ms
+Execution Time: 76.052 ms

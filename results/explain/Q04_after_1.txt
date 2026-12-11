@@ -1,0 +1,46 @@
+GroupAggregate  (cost=1043.49..3146.99 rows=597 width=58) (actual time=9.644..29.927 rows=72.00 loops=1)
+  Group Key: p.stock_code, ((date_trunc('month'::text, sale_document.invoice_at))::date)
+  Buffers: shared hit=48468
+  InitPlan 1
+    ->  Limit  (cost=1.02..1.02 rows=1 width=16) (actual time=0.006..0.007 rows=1.00 loops=1)
+          Buffers: shared hit=1
+          ->  Sort  (cost=1.02..1.02 rows=1 width=16) (actual time=0.006..0.006 rows=1.00 loops=1)
+                Sort Key: load_batch.completed_at DESC, load_batch.batch_id DESC
+                Sort Method: quicksort  Memory: 25kB
+                Buffers: shared hit=1
+                ->  Seq Scan on load_batch  (cost=0.00..1.01 rows=1 width=16) (actual time=0.004..0.005 rows=1.00 loops=1)
+                      Filter: (completed_at IS NOT NULL)
+                      Buffers: shared hit=1
+  ->  Incremental Sort  (cost=1042.46..3120.59 rows=597 width=25) (actual time=9.610..27.242 rows=12763.00 loops=1)
+        Sort Key: p.stock_code, ((date_trunc('month'::text, sale_document.invoice_at))::date)
+        Presorted Key: p.stock_code
+        Full-sort Groups: 3  Sort Method: quicksort  Average Memory: 28kB  Peak Memory: 28kB
+        Pre-sorted Groups: 3  Sort Method: quicksort  Average Memory: 416kB  Peak Memory: 462kB
+        Buffers: shared hit=48468
+        ->  Nested Loop  (cost=7.16..3090.27 rows=597 width=25) (actual time=0.567..24.458 rows=12763.00 loops=1)
+              Buffers: shared hit=48468
+              ->  Nested Loop  (cost=6.87..2900.82 rows=597 width=29) (actual time=0.551..9.725 rows=12763.00 loops=1)
+                    Buffers: shared hit=10178
+                    ->  Index Scan using product_stock_code_key on product p  (cost=0.28..16.90 rows=3 width=10) (actual time=0.009..0.016 rows=3.00 loops=1)
+                          Index Cond: (stock_code = ANY ('{85123A,22423,47566}'::text[]))
+                          Index Searches: 3
+                          Buffers: shared hit=9
+                    ->  Bitmap Heap Scan on sale_line l  (cost=6.59..958.55 rows=276 width=27) (actual time=0.522..2.859 rows=4254.33 loops=3)
+                          Recheck Cond: (p.product_id = product_id)
+                          Filter: (kind = ANY ('{sale,return}'::text[]))
+                          Rows Removed by Filter: 9
+                          Heap Blocks: exact=10148
+                          Buffers: shared hit=10169
+                          ->  Bitmap Index Scan on sale_line_product_idx  (cost=0.00..6.52 rows=279 width=0) (actual time=0.261..0.262 rows=4263.67 loops=3)
+                                Index Cond: (product_id = p.product_id)
+                                Index Searches: 3
+                                Buffers: shared hit=21
+              ->  Index Scan using sale_document_pkey on sale_document  (cost=0.29..0.31 rows=1 width=16) (actual time=0.001..0.001 rows=1.00 loops=12763)
+                    Index Cond: (document_id = l.document_id)
+                    Filter: (batch_id = (InitPlan 1).col1)
+                    Index Searches: 12763
+                    Buffers: shared hit=38290
+Planning:
+  Buffers: shared hit=28
+Planning Time: 0.252 ms
+Execution Time: 30.038 ms

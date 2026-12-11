@@ -1,0 +1,72 @@
+{
+  "Q02": {
+    "equal_rows": 20,
+    "original": {
+      "ms": 1672.351,
+      "buffers": "Buffers: shared hit=1140137",
+      "used_indexes": [
+        "sale_line_product_idx"
+      ],
+      "scans": [
+        "Index Scan product_stock_code_key",
+        "Index Scan sale_line_product_idx",
+        "Index Scan sale_document_pkey"
+      ],
+      "runs_ms": [
+        1672.351,
+        1677.846,
+        1670.761
+      ]
+    },
+    "revised": {
+      "ms": 477.983,
+      "buffers": "Buffers: shared hit=11148",
+      "used_indexes": [],
+      "scans": [
+        "Seq Scan product",
+        "Seq Scan sale_line",
+        "Seq Scan sale_document"
+      ],
+      "runs_ms": [
+        479.758,
+        477.983,
+        476.27
+      ]
+    }
+  },
+  "Q07": {
+    "equal_rows": 43,
+    "original": {
+      "ms": 1336.398,
+      "buffers": "Buffers: shared hit=11105, temp read=13019 written=13041",
+      "used_indexes": [],
+      "scans": [
+        "Seq Scan sale_line",
+        "Seq Scan sale_document",
+        "Seq Scan country"
+      ],
+      "runs_ms": [
+        1332.919,
+        1336.398,
+        1339.764
+      ]
+    },
+    "revised": {
+      "ms": 484.361,
+      "buffers": "Buffers: shared hit=17216",
+      "used_indexes": [
+        "sale_line_document_idx"
+      ],
+      "scans": [
+        "Index Scan sale_document_pkey",
+        "Index Scan sale_line_document_idx",
+        "Seq Scan country"
+      ],
+      "runs_ms": [
+        484.361,
+        486.377,
+        475.364
+      ]
+    }
+  }
+}

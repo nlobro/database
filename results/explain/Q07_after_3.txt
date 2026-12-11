@@ -1,0 +1,46 @@
+Sort  (cost=77712.92..77713.98 rows=423 width=136) (actual time=473.745..473.749 rows=43.00 loops=1)
+  Sort Key: (sum((sum(((l.quantity)::numeric * l.unit_price)) FILTER (WHERE (l.kind = 'sale'::text))))) DESC, c.name
+  Sort Method: quicksort  Memory: 27kB
+  Buffers: shared hit=17216
+  ->  HashAggregate  (cost=77668.01..77694.47 rows=423 width=136) (actual time=473.709..473.734 rows=43.00 loops=1)
+        Group Key: c.name
+        Filter: (count((sum(((l.quantity)::numeric * l.unit_price)) FILTER (WHERE (l.kind = 'sale'::text)))) > 0)
+        Batches: 1  Memory Usage: 89kB
+        Buffers: shared hit=17216
+        ->  Hash Join  (cost=40.43..77130.95 rows=53706 width=96) (actual time=0.062..465.416 rows=47004.00 loops=1)
+              Hash Cond: (sale_document.country_id = c.country_id)
+              Buffers: shared hit=17216
+              ->  GroupAggregate  (cost=1.86..76413.87 rows=53706 width=76) (actual time=0.041..459.065 rows=47004.00 loops=1)
+                    Group Key: sale_document.document_id
+                    Buffers: shared hit=17215
+                    InitPlan 1
+                      ->  Limit  (cost=1.02..1.02 rows=1 width=16) (actual time=0.014..0.015 rows=1.00 loops=1)
+                            Buffers: shared hit=1
+                            ->  Sort  (cost=1.02..1.02 rows=1 width=16) (actual time=0.013..0.014 rows=1.00 loops=1)
+                                  Sort Key: load_batch.completed_at DESC, load_batch.batch_id DESC
+                                  Sort Method: quicksort  Memory: 25kB
+                                  Buffers: shared hit=1
+                                  ->  Seq Scan on load_batch  (cost=0.00..1.01 rows=1 width=16) (actual time=0.010..0.011 rows=1.00 loops=1)
+                                        Filter: (completed_at IS NOT NULL)
+                                        Buffers: shared hit=1
+                    ->  Merge Join  (cost=0.83..50066.43 rows=1021633 width=27) (actual time=0.033..262.191 rows=1021128.00 loops=1)
+                          Merge Cond: (sale_document.document_id = l.document_id)
+                          Buffers: shared hit=17215
+                          ->  Index Scan using sale_document_pkey on sale_document  (cost=0.29..1987.14 rows=53706 width=12) (actual time=0.023..6.604 rows=53706.00 loops=1)
+                                Filter: (batch_id = (InitPlan 1).col1)
+                                Index Searches: 1
+                                Buffers: shared hit=597
+                          ->  Index Scan using sale_line_document_idx on sale_line l  (cost=0.42..35175.12 rows=1021633 width=23) (actual time=0.009..155.896 rows=1021128.00 loops=1)
+                                Filter: (kind = ANY ('{sale,return}'::text[]))
+                                Rows Removed by Filter: 11903
+                                Index Searches: 1
+                                Buffers: shared hit=16618
+              ->  Hash  (cost=22.70..22.70 rows=1270 width=36) (actual time=0.015..0.015 rows=43.00 loops=1)
+                    Buckets: 2048  Batches: 1  Memory Usage: 18kB
+                    Buffers: shared hit=1
+                    ->  Seq Scan on country c  (cost=0.00..22.70 rows=1270 width=36) (actual time=0.006..0.008 rows=43.00 loops=1)
+                          Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=14
+Planning Time: 0.312 ms
+Execution Time: 473.810 ms

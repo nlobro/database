@@ -1,0 +1,49 @@
+Sort  (cost=4701.74..4704.91 rows=1270 width=72) (actual time=5.117..5.119 rows=17.00 loops=1)
+  Sort Key: (sum(((l.quantity)::numeric * l.unit_price))) DESC, c.name
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=1521
+  InitPlan 1
+    ->  Limit  (cost=1.02..1.02 rows=1 width=16) (actual time=0.009..0.009 rows=1.00 loops=1)
+          Buffers: shared hit=1
+          ->  Sort  (cost=1.02..1.02 rows=1 width=16) (actual time=0.009..0.009 rows=1.00 loops=1)
+                Sort Key: load_batch.completed_at DESC, load_batch.batch_id DESC
+                Sort Method: quicksort  Memory: 25kB
+                Buffers: shared hit=1
+                ->  Seq Scan on load_batch  (cost=0.00..1.01 rows=1 width=16) (actual time=0.007..0.008 rows=1.00 loops=1)
+                      Filter: (completed_at IS NOT NULL)
+                      Buffers: shared hit=1
+  ->  GroupAggregate  (cost=4558.18..4635.24 rows=1270 width=72) (actual time=3.807..5.110 rows=17.00 loops=1)
+        Group Key: c.name
+        Buffers: shared hit=1521
+        ->  Sort  (cost=4558.18..4568.38 rows=4079 width=50) (actual time=3.788..3.958 rows=6256.00 loops=1)
+              Sort Key: c.name, sale_document.document_id
+              Sort Method: quicksort  Memory: 528kB
+              Buffers: shared hit=1521
+              ->  Nested Loop  (cost=0.88..4313.56 rows=4079 width=50) (actual time=0.024..1.713 rows=6256.00 loops=1)
+                    Buffers: shared hit=1521
+                    ->  Nested Loop  (cost=0.45..368.67 rows=218 width=40) (actual time=0.022..0.176 rows=334.00 loops=1)
+                          Buffers: shared hit=123
+                          ->  Index Scan using sale_document_date_idx on sale_document  (cost=0.29..346.14 rows=218 width=12) (actual time=0.018..0.065 rows=334.00 loops=1)
+                                Index Cond: ((invoice_at >= '2011-11-17 00:00:00'::timestamp without time zone) AND (invoice_at < '2011-11-19 00:00:00'::timestamp without time zone))
+                                Filter: (batch_id = (InitPlan 1).col1)
+                                Index Searches: 1
+                                Buffers: shared hit=83
+                          ->  Memoize  (cost=0.16..0.40 rows=1 width=36) (actual time=0.000..0.000 rows=1.00 loops=334)
+                                Cache Key: sale_document.country_id
+                                Cache Mode: logical
+                                Hits: 314  Misses: 20  Evictions: 0  Overflows: 0  Memory Usage: 3kB
+                                Buffers: shared hit=40
+                                ->  Index Scan using country_pkey on country c  (cost=0.15..0.39 rows=1 width=36) (actual time=0.001..0.001 rows=1.00 loops=20)
+                                      Index Cond: (country_id = sale_document.country_id)
+                                      Index Searches: 20
+                                      Buffers: shared hit=40
+                    ->  Index Scan using sale_line_document_idx on sale_line l  (cost=0.42..17.68 rows=42 width=18) (actual time=0.001..0.003 rows=18.73 loops=334)
+                          Index Cond: (document_id = sale_document.document_id)
+                          Filter: (kind = 'sale'::text)
+                          Rows Removed by Filter: 1
+                          Index Searches: 334
+                          Buffers: shared hit=1398
+Planning:
+  Buffers: shared hit=14
+Planning Time: 0.208 ms
+Execution Time: 5.180 ms

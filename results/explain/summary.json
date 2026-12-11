@@ -1,0 +1,193 @@
+{
+  "postgresql": "PostgreSQL 18.6 on x86_64-windows, compiled by msvc-19.44.35228, 64-bit",
+  "line_count": 1033031,
+  "index_build_s": 0.6053650999965612,
+  "queries": {
+    "Q04": {
+      "before": {
+        "ms": 152.432,
+        "buffers": "Buffers: shared hit=48954",
+        "used_indexes": [],
+        "scans": [
+          "Seq Scan sale_line",
+          "Index Scan product_stock_code_key",
+          "Index Scan sale_document_pkey"
+        ],
+        "repetitions_ms": [
+          152.601,
+          152.185,
+          152.432
+        ],
+        "median_run": 3
+      },
+      "after": {
+        "ms": 29.216,
+        "buffers": "Buffers: shared hit=48468",
+        "used_indexes": [
+          "sale_line_product_idx"
+        ],
+        "scans": [
+          "Index Scan product_stock_code_key",
+          "Bitmap Heap Scan sale_line",
+          "Bitmap Index Scan sale_line_product_idx",
+          "Index Scan sale_document_pkey"
+        ],
+        "repetitions_ms": [
+          30.038,
+          29.216,
+          28.311
+        ],
+        "median_run": 2
+      }
+    },
+    "Q05": {
+      "before": {
+        "ms": 120.109,
+        "buffers": "Buffers: shared hit=11113",
+        "used_indexes": [],
+        "scans": [
+          "Seq Scan sale_line",
+          "Seq Scan sale_document",
+          "Index Scan customer_source_customer_id_key"
+        ],
+        "repetitions_ms": [
+          121.2,
+          119.859,
+          120.109
+        ],
+        "median_run": 3
+      },
+      "after": {
+        "ms": 2.332,
+        "buffers": "Buffers: shared hit=1074",
+        "used_indexes": [
+          "sale_line_document_idx",
+          "sale_document_customer_idx"
+        ],
+        "scans": [
+          "Index Scan customer_source_customer_id_key",
+          "Bitmap Heap Scan sale_document",
+          "Bitmap Index Scan sale_document_customer_idx",
+          "Index Scan sale_line_document_idx"
+        ],
+        "repetitions_ms": [
+          2.714,
+          2.332,
+          2.317
+        ],
+        "median_run": 2
+      }
+    },
+    "Q06": {
+      "before": {
+        "ms": 120.057,
+        "buffers": "Buffers: shared hit=11138",
+        "used_indexes": [],
+        "scans": [
+          "Seq Scan sale_line",
+          "Seq Scan sale_document",
+          "Index Scan country_pkey"
+        ],
+        "repetitions_ms": [
+          120.085,
+          120.057,
+          119.912
+        ],
+        "median_run": 2
+      },
+      "after": {
+        "ms": 5.185,
+        "buffers": "Buffers: shared hit=1521",
+        "used_indexes": [
+          "sale_line_document_idx",
+          "sale_document_date_idx"
+        ],
+        "scans": [
+          "Index Scan sale_document_date_idx",
+          "Index Scan country_pkey",
+          "Index Scan sale_line_document_idx"
+        ],
+        "repetitions_ms": [
+          5.448,
+          5.185,
+          5.18
+        ],
+        "median_run": 2
+      }
+    },
+    "Q07": {
+      "before": {
+        "ms": 711.924,
+        "buffers": "Buffers: shared hit=11105, temp read=3581 written=6360",
+        "used_indexes": [],
+        "scans": [
+          "Seq Scan sale_line",
+          "Seq Scan sale_document",
+          "Seq Scan country"
+        ],
+        "repetitions_ms": [
+          716.596,
+          710.443,
+          711.924
+        ],
+        "median_run": 3
+      },
+      "after": {
+        "ms": 473.81,
+        "buffers": "Buffers: shared hit=17216",
+        "used_indexes": [
+          "sale_line_document_idx"
+        ],
+        "scans": [
+          "Index Scan sale_document_pkey",
+          "Index Scan sale_line_document_idx",
+          "Seq Scan country"
+        ],
+        "repetitions_ms": [
+          473.627,
+          476.874,
+          473.81
+        ],
+        "median_run": 3
+      }
+    },
+    "Q08": {
+      "before": {
+        "ms": 76.052,
+        "buffers": "Buffers: shared hit=11597",
+        "used_indexes": [],
+        "scans": [
+          "Seq Scan sale_document",
+          "Seq Scan sale_line",
+          "Seq Scan product"
+        ],
+        "repetitions_ms": [
+          77.21,
+          76.052,
+          75.981
+        ],
+        "median_run": 2
+      },
+      "after": {
+        "ms": 3.875,
+        "buffers": "Buffers: shared hit=3076",
+        "used_indexes": [
+          "sale_line_document_idx",
+          "sale_document_date_idx"
+        ],
+        "scans": [
+          "Bitmap Heap Scan sale_document",
+          "Bitmap Index Scan sale_document_date_idx",
+          "Index Scan sale_line_document_idx",
+          "Seq Scan product"
+        ],
+        "repetitions_ms": [
+          3.875,
+          3.909,
+          3.727
+        ],
+        "median_run": 1
+      }
+    }
+  }
+}

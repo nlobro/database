@@ -1,0 +1,73 @@
+Limit  (cost=14038.60..14038.64 rows=15 width=73) (actual time=3.762..3.765 rows=15.00 loops=1)
+  Buffers: shared hit=3076
+  InitPlan 1
+    ->  Limit  (cost=1.02..1.02 rows=1 width=16) (actual time=0.009..0.009 rows=1.00 loops=1)
+          Buffers: shared hit=1
+          ->  Sort  (cost=1.02..1.02 rows=1 width=16) (actual time=0.009..0.009 rows=1.00 loops=1)
+                Sort Key: load_batch.completed_at DESC, load_batch.batch_id DESC
+                Sort Method: quicksort  Memory: 25kB
+                Buffers: shared hit=1
+                ->  Seq Scan on load_batch  (cost=0.00..1.01 rows=1 width=16) (actual time=0.005..0.005 rows=1.00 loops=1)
+                      Filter: (completed_at IS NOT NULL)
+                      Buffers: shared hit=1
+  ->  Sort  (cost=14037.57..14042.25 rows=1871 width=73) (actual time=3.762..3.763 rows=15.00 loops=1)
+        Sort Key: ((- sum(l.quantity))) DESC, p.stock_code
+        Sort Method: top-N heapsort  Memory: 27kB
+        Buffers: shared hit=3076
+        ->  GroupAggregate  (cost=13930.86..13991.67 rows=1871 width=73) (actual time=3.625..3.735 rows=188.00 loops=1)
+              Group Key: p.stock_code
+              Buffers: shared hit=3076
+              ->  Sort  (cost=13930.86..13935.54 rows=1871 width=43) (actual time=3.621..3.629 rows=225.00 loops=1)
+                    Sort Key: p.stock_code
+                    Sort Method: quicksort  Memory: 39kB
+                    Buffers: shared hit=3076
+                    ->  Hash Join  (cost=290.69..13829.18 rows=1871 width=43) (actual time=3.387..3.565 rows=225.00 loops=1)
+                          Hash Cond: (l.product_id = p.product_id)
+                          Buffers: shared hit=3076
+                          ->  Nested Loop  (cost=131.24..13664.82 rows=1871 width=14) (actual time=2.441..2.584 rows=225.00 loops=1)
+                                Buffers: shared hit=3032
+                                ->  Nested Loop  (cost=130.82..757.84 rows=5967 width=8) (actual time=0.067..0.158 rows=704.00 loops=1)
+                                      Buffers: shared hit=17
+                                      ->  Result  (cost=1.36..1.38 rows=1 width=8) (actual time=0.025..0.026 rows=1.00 loops=1)
+                                            Buffers: shared hit=4
+                                            InitPlan 2
+                                              ->  Limit  (cost=1.02..1.02 rows=1 width=16) (actual time=0.014..0.014 rows=1.00 loops=1)
+                                                    Buffers: shared hit=1
+                                                    ->  Sort  (cost=1.02..1.02 rows=1 width=16) (actual time=0.013..0.013 rows=1.00 loops=1)
+                                                          Sort Key: load_batch_1.completed_at DESC, load_batch_1.batch_id DESC
+                                                          Sort Method: quicksort  Memory: 25kB
+                                                          Buffers: shared hit=1
+                                                          ->  Seq Scan on load_batch load_batch_1  (cost=0.00..1.01 rows=1 width=16) (actual time=0.009..0.009 rows=1.00 loops=1)
+                                                                Filter: (completed_at IS NOT NULL)
+                                                                Buffers: shared hit=1
+                                            InitPlan 3
+                                              ->  Limit  (cost=0.29..0.34 rows=1 width=8) (actual time=0.022..0.022 rows=1.00 loops=1)
+                                                    Buffers: shared hit=4
+                                                    ->  Index Scan Backward using sale_document_date_idx on sale_document sale_document_1  (cost=0.29..2607.96 rows=53706 width=8) (actual time=0.022..0.022 rows=1.00 loops=1)
+                                                          Filter: (batch_id = (InitPlan 2).col1)
+                                                          Index Searches: 1
+                                                          Buffers: shared hit=4
+                                      ->  Bitmap Heap Scan on sale_document  (cost=129.45..696.79 rows=5967 width=16) (actual time=0.041..0.097 rows=704.00 loops=1)
+                                            Recheck Cond: ((invoice_at >= (((date_trunc('day'::text, (InitPlan 3).col1) + '1 day'::interval)) - '7 days'::interval)) AND (invoice_at < ((date_trunc('day'::text, (InitPlan 3).col1) + '1 day'::interval))))
+                                            Filter: (batch_id = (InitPlan 1).col1)
+                                            Heap Blocks: exact=8
+                                            Buffers: shared hit=13
+                                            ->  Bitmap Index Scan on sale_document_date_idx  (cost=0.00..127.96 rows=5967 width=0) (actual time=0.021..0.021 rows=704.00 loops=1)
+                                                  Index Cond: ((invoice_at >= (((date_trunc('day'::text, (InitPlan 3).col1) + '1 day'::interval)) - '7 days'::interval)) AND (invoice_at < ((date_trunc('day'::text, (InitPlan 3).col1) + '1 day'::interval))))
+                                                  Index Searches: 1
+                                                  Buffers: shared hit=4
+                                ->  Index Scan using sale_line_document_idx on sale_line l  (cost=0.42..2.15 rows=1 width=22) (actual time=0.003..0.003 rows=0.32 loops=704)
+                                      Index Cond: (document_id = sale_document.document_id)
+                                      Filter: (kind = 'return'::text)
+                                      Rows Removed by Filter: 27
+                                      Index Searches: 704
+                                      Buffers: shared hit=3015
+                          ->  Hash  (cost=95.31..95.31 rows=5131 width=37) (actual time=0.922..0.923 rows=5131.00 loops=1)
+                                Buckets: 8192  Batches: 1  Memory Usage: 412kB
+                                Buffers: shared hit=44
+                                ->  Seq Scan on product p  (cost=0.00..95.31 rows=5131 width=37) (actual time=0.013..0.379 rows=5131.00 loops=1)
+                                      Buffers: shared hit=44
+Planning:
+  Buffers: shared hit=28
+Planning Time: 0.597 ms
+Execution Time: 3.875 ms

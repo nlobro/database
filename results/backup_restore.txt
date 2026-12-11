@@ -1,0 +1,4 @@
+pg_dump -Fc retail_release_checks: OK
+pg_restore --exit-on-error -d retail_release_restore: OK
+raw | accepted | customer_activity
+1067371|1033031|5875

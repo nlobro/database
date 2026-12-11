@@ -1,0 +1,58 @@
+Sort  (cost=53804.78..53805.81 rows=412 width=137) (actual time=477.504..477.507 rows=20.00 loops=1)
+  Sort Key: ranked.priority
+  Sort Method: quicksort  Memory: 26kB
+  Buffers: shared hit=11148
+  ->  Subquery Scan on ranked  (cost=53774.55..53786.89 rows=412 width=137) (actual time=477.492..477.501 rows=20.00 loops=1)
+        Buffers: shared hit=11148
+        ->  WindowAgg  (cost=53774.55..53786.89 rows=412 width=137) (actual time=477.491..477.499 rows=20.00 loops=1)
+              Window: w1 AS (ORDER BY (round((('100'::numeric * t.return_gbp) / NULLIF(t.gross_gbp, '0'::numeric)), 2)), p.stock_code ROWS UNBOUNDED PRECEDING)
+              Run Condition: (row_number() OVER w1 <= 20)
+              Storage: Memory  Maximum Storage: 17kB
+              Buffers: shared hit=11148
+              ->  Sort  (cost=53774.53..53775.56 rows=412 width=129) (actual time=477.483..477.486 rows=21.00 loops=1)
+                    Sort Key: (round((('100'::numeric * t.return_gbp) / NULLIF(t.gross_gbp, '0'::numeric)), 2)) DESC, p.stock_code
+                    Sort Method: quicksort  Memory: 32kB
+                    Buffers: shared hit=11148
+                    ->  Hash Join  (cost=53643.73..53756.64 rows=412 width=129) (actual time=477.024..477.459 rows=103.00 loops=1)
+                          Hash Cond: (p.product_id = t.product_id)
+                          Buffers: shared hit=11148
+                          ->  Seq Scan on product p  (cost=0.00..95.31 rows=5131 width=37) (actual time=0.009..0.199 rows=5131.00 loops=1)
+                                Buffers: shared hit=44
+                          ->  Hash  (cost=53638.58..53638.58 rows=412 width=68) (actual time=477.008..477.010 rows=103.00 loops=1)
+                                Buckets: 1024  Batches: 1  Memory Usage: 14kB
+                                Buffers: shared hit=11104
+                                ->  Subquery Scan on t  (cost=53551.00..53638.58 rows=412 width=68) (actual time=475.589..476.987 rows=103.00 loops=1)
+                                      Buffers: shared hit=11104
+                                      ->  HashAggregate  (cost=53551.00..53634.46 rows=412 width=68) (actual time=475.588..476.978 rows=103.00 loops=1)
+                                            Group Key: l.product_id
+                                            Filter: ((COALESCE(sum(((l.quantity)::numeric * l.unit_price)) FILTER (WHERE (l.kind = 'sale'::text)), '0'::numeric) >= '100'::numeric) AND (COALESCE(sum((- ((l.quantity)::numeric * l.unit_price))) FILTER (WHERE (l.kind = 'return'::text)), '0'::numeric) > (COALESCE(sum(((l.quantity)::numeric * l.unit_price)) FILTER (WHERE (l.kind = 'sale'::text)), '0'::numeric) * 0.20)))
+                                            Batches: 1  Memory Usage: 3217kB
+                                            Rows Removed by Filter: 4618
+                                            Buffers: shared hit=11104
+                                            InitPlan 1
+                                              ->  Limit  (cost=1.02..1.02 rows=1 width=16) (actual time=0.008..0.009 rows=1.00 loops=1)
+                                                    Buffers: shared hit=1
+                                                    ->  Sort  (cost=1.02..1.02 rows=1 width=16) (actual time=0.007..0.008 rows=1.00 loops=1)
+                                                          Sort Key: load_batch.completed_at DESC, load_batch.batch_id DESC
+                                                          Sort Method: quicksort  Memory: 25kB
+                                                          Buffers: shared hit=1
+                                                          ->  Seq Scan on load_batch  (cost=0.00..1.01 rows=1 width=16) (actual time=0.004..0.004 rows=1.00 loops=1)
+                                                                Filter: (completed_at IS NOT NULL)
+                                                                Buffers: shared hit=1
+                                            ->  Hash Join  (cost=1790.65..28037.55 rows=1020497 width=19) (actual time=7.493..244.172 rows=1021128.00 loops=1)
+                                                  Hash Cond: (l.document_id = sale_document.document_id)
+                                                  Buffers: shared hit=11104
+                                                  ->  Seq Scan on sale_line l  (cost=0.00..23567.89 rows=1020497 width=27) (actual time=0.005..99.008 rows=1021128.00 loops=1)
+                                                        Filter: (kind = ANY ('{sale,return}'::text[]))
+                                                        Rows Removed by Filter: 11903
+                                                        Buffers: shared hit=10655
+                                                  ->  Hash  (cost=1119.33..1119.33 rows=53706 width=8) (actual time=7.394..7.394 rows=53706.00 loops=1)
+                                                        Buckets: 65536  Batches: 1  Memory Usage: 2610kB
+                                                        Buffers: shared hit=449
+                                                        ->  Seq Scan on sale_document  (cost=0.00..1119.33 rows=53706 width=8) (actual time=0.013..3.503 rows=53706.00 loops=1)
+                                                              Filter: (batch_id = (InitPlan 1).col1)
+                                                              Buffers: shared hit=449
+Planning:
+  Buffers: shared hit=15
+Planning Time: 0.415 ms
+Execution Time: 477.983 ms

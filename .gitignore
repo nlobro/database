@@ -1,0 +1,12 @@
+.env
+.venv/
+.pgdata/
+.pglog
+__pycache__/
+*.py[cod]
+*.part
+data/raw/*.zip
+data/raw/*.xlsx
+data/staging/
+*.backup
+*.dump
